@@ -297,6 +297,33 @@
   .next { margin: 0 0 22px; color: var(--ink-soft); text-align: left; }
   .actions { display: grid; gap: 12px; }
 
+  .done-head { text-align: center; margin-bottom: 16px; }
+  .done-head .check {
+    width: 56px; height: 56px; margin: 0 auto 8px; border-radius: 50%;
+    background: var(--ok); display: grid; place-items: center;
+  }
+  .done-head .check svg { width: 30px; height: 30px; }
+  .done-head h1 { margin: 0 0 10px; font-size: 1.5rem; font-weight: 800; line-height: 1.2; }
+  .shot-hint {
+    margin: 0; padding: 10px 14px; border-radius: 14px; background: #fff;
+    border: 2px dashed var(--amber-deep); font-size: .92rem;
+  }
+  .ticket {
+    background: var(--paper); border: 2px solid #fff; border-radius: 22px; overflow: hidden;
+    box-shadow: 0 8px 0 rgba(122, 90, 20, .22), 0 22px 40px rgba(122, 90, 20, .16);
+  }
+  .ticket-top { background: var(--amber); padding: 14px 18px; text-align: center; display: grid; gap: 2px; }
+  .ticket-top small { font-weight: 700; font-size: .72rem; letter-spacing: .14em; }
+  .ticket-top strong { font-weight: 800; font-size: 1.15rem; line-height: 1.25; }
+  .ticket-no { padding: 16px 18px 14px; text-align: center; display: grid; gap: 2px; border-bottom: 2px dashed var(--line); }
+  .ticket-no small { font-weight: 600; color: var(--ink-soft); }
+  .ticket-no strong { font-size: 2rem; font-weight: 800; letter-spacing: .03em; line-height: 1.2; font-variant-numeric: tabular-nums; }
+  .ticket .summary { margin: 0; padding: 14px 18px 6px; }
+  .ticket .summary div:last-child { border-bottom: 0; padding-bottom: 6px; }
+  .ticket-foot { background: var(--honey-200); padding: 14px 18px; text-align: center; display: grid; gap: 2px; font-weight: 600; font-size: .92rem; }
+  .ticket-foot em { font-style: normal; font-weight: 500; font-size: .82rem; color: var(--ink-soft); margin-top: 6px; }
+  .done-head + .ticket + .next { margin-top: 20px; }
+
   @media (max-width: 359px) {
     .details { grid-template-columns: minmax(0, 1fr); }
     .left { max-width: 240px; margin-inline: auto; }
@@ -518,31 +545,42 @@
   <!-- ============ HALAMAN 3: KONFIRMASI ============ -->
   <section id="view-done" class="page" hidden aria-labelledby="judul-done">
     <div class="wrap">
-      <div class="card done">
+      <div class="done-head">
         <div class="check" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
         </div>
         <h1 id="judul-done">Pendaftaran Terkirim</h1>
-        <p class="lead">Terima kasih, data peserta sudah kami terima.</p>
+        <p class="shot-hint"><b>Screenshot kartu di bawah ini</b> dan tunjukkan saat registrasi ulang pada hari lomba.</p>
+      </div>
 
-        <div class="reg-no">
+      <article class="ticket" id="ticket" aria-label="Bukti pendaftaran">
+        <div class="ticket-top">
+          <small>BUKTI PENDAFTARAN</small>
+          <strong>Spelling Bee Competition 2027</strong>
+        </div>
+        <div class="ticket-no">
           <small>Nomor pendaftaran</small>
           <strong id="done-nomor">-</strong>
         </div>
-
         <dl class="summary">
           <div><dt>Nama Siswa</dt><dd id="done-nama"></dd></div>
           <div><dt>Kelas</dt><dd id="done-kelas"></dd></div>
           <div><dt>Asal Sekolah</dt><dd id="done-sekolah"></dd></div>
           <div><dt>Pendamping</dt><dd id="done-pendamping"></dd></div>
+          <div><dt>Waktu Daftar</dt><dd id="done-waktu"></dd></div>
         </dl>
-
-        <p class="next">Panitia akan memeriksa bukti pembayaran. Simpan nomor pendaftaran ini dan sebutkan saat menghubungi panitia.</p>
-
-        <div class="actions">
-          <a class="btn btn-primary" id="done-wa" href="#" target="_blank" rel="noopener">Konfirmasi ke Panitia via WhatsApp</a>
-          <button class="btn btn-ghost" type="button" id="done-again">Daftarkan Peserta Lain</button>
+        <div class="ticket-foot">
+          <span>Sabtu, 16 Januari 2027</span>
+          <span>SMP Muhammadiyah PKBS Surakarta</span>
+          <em>Status: menunggu verifikasi pembayaran oleh panitia</em>
         </div>
+      </article>
+
+      <p class="next">Panitia akan memeriksa bukti pembayaran. Hubungi panitia bila ada kendala dan sebutkan nomor pendaftaran di atas.</p>
+
+      <div class="actions">
+        <a class="btn btn-primary" id="done-wa" href="#" target="_blank" rel="noopener">Konfirmasi ke Panitia via WhatsApp</a>
+        <button class="btn btn-ghost" type="button" id="done-again">Daftarkan Peserta Lain</button>
       </div>
     </div>
   </section>
@@ -854,6 +892,8 @@
     $('#done-kelas').textContent = 'Kelas ' + data.kelas;
     $('#done-sekolah').textContent = data.sekolah;
     $('#done-pendamping').textContent = data.pendamping || '-';
+    var waktu = new Date().toLocaleString('id-ID', { timeZone: 'Asia/Jakarta', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' }) + ' WIB';
+    $('#done-waktu').textContent = waktu;
     var text = 'Halo ' + CONFIG.contactName + ', saya sudah mendaftarkan ' + data.nama + ' (Kelas ' + data.kelas + ', ' + data.sekolah + ') di Spelling Bee Competition 2027. Nomor pendaftaran: ' + (nomor || '-') + '.';
     $('#done-wa').href = 'https://wa.me/' + CONFIG.contactWa + '?text=' + encodeURIComponent(text);
     show('done');
