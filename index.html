@@ -215,7 +215,8 @@
   .field { display: grid; gap: 6px; min-width: 0; }
   .field label, .field .label { font-weight: 600; font-size: .95rem; }
   .field .opt { font-weight: 500; color: var(--ink-soft); }
-  .field input[type="text"], .field select {
+  .field .hint { margin: 0; font-size: .85rem; color: var(--ink-soft); }
+  .field input[type="text"], .field input[type="tel"], .field input[type="email"], .field select {
     width: 100%; min-height: 52px; padding: 12px 14px;
     font: inherit; font-size: 1rem; color: var(--ink);
     background: #fff; border: 2px solid var(--line); border-radius: 14px;
@@ -516,6 +517,19 @@
             <input type="text" id="pendamping" name="pendamping" autocomplete="off" placeholder="Guru atau orang tua" maxlength="80">
           </div>
 
+          <div class="field" data-field="wa">
+            <label for="wa">Nomor WhatsApp</label>
+            <input type="tel" id="wa" name="wa" inputmode="tel" autocomplete="tel" placeholder="Contoh: 0812 3456 7890" maxlength="20" required aria-describedby="wa-hint wa-err">
+            <p class="hint" id="wa-hint">Nomor aktif orang tua atau pendamping, untuk informasi dari panitia.</p>
+            <p class="error" id="wa-err" hidden></p>
+          </div>
+
+          <div class="field" data-field="email">
+            <label for="email">Email</label>
+            <input type="email" id="email" name="email" inputmode="email" autocomplete="email" placeholder="nama@email.com" maxlength="100" required aria-describedby="email-err">
+            <p class="error" id="email-err" hidden></p>
+          </div>
+
           <div class="field" data-field="bukti">
             <span class="label" id="bukti-label">Bukti Pembayaran</span>
             <label class="drop" id="drop" for="bukti">
@@ -585,6 +599,8 @@
           <div><dt>Kelas</dt><dd id="done-kelas"></dd></div>
           <div><dt>Asal Sekolah</dt><dd id="done-sekolah"></dd></div>
           <div><dt>Pendamping</dt><dd id="done-pendamping"></dd></div>
+          <div><dt>WhatsApp</dt><dd id="done-wa-no"></dd></div>
+          <div><dt>Email</dt><dd id="done-email"></dd></div>
           <div><dt>Waktu Daftar</dt><dd id="done-waktu"></dd></div>
         </dl>
         <div class="ticket-foot">
@@ -711,10 +727,23 @@
   go();
 
   /* ---------- validasi ---------- */
+  // Nomor seluler Indonesia: 08xx atau +62 8xx, 10 sampai 14 digit. Hasilnya berbentuk 08xxxxxxxxxx, atau '' bila tidak valid.
+  function normalizeWa(v) {
+    var d = String(v || '').replace(/[\s\-().]/g, '');
+    if (/^\+?62/.test(d)) d = '0' + d.replace(/^\+?62/, '');
+    return /^08\d{8,12}$/.test(d) ? d : '';
+  }
+  function isEmail(v) {
+    v = String(v || '').trim();
+    return v.length <= 100 && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
+  }
+
   var rules = {
     nama: function () { return form.nama.value.trim().length >= 3 || 'Tulis nama lengkap siswa, minimal 3 huruf.'; },
     kelas: function () { return form.kelas.value !== '' || 'Pilih kelas siswa.'; },
     sekolah: function () { return form.sekolah.value.trim().length >= 3 || 'Tulis nama sekolah asal.'; },
+    wa: function () { return normalizeWa(form.wa.value) !== '' || 'Nomor WhatsApp tidak valid. Contoh: 0812 3456 7890.'; },
+    email: function () { return isEmail(form.email.value) || 'Alamat email tidak valid. Contoh: nama@email.com.'; },
     bukti: function () { return !!state.blob || 'Unggah bukti pembayaran berupa gambar atau PDF.'; }
   };
   function setError(name, msg) {
@@ -742,7 +771,7 @@
     }
     return true;
   }
-  ['nama', 'sekolah'].forEach(function (n) {
+  ['nama', 'sekolah', 'wa', 'email'].forEach(function (n) {
     form[n].addEventListener('input', function () { if ($('#' + n + '-err').hidden === false) { var r = rules[n](); setError(n, r === true ? '' : r); } });
   });
   form.kelas.addEventListener('change', function () { setError('kelas', ''); });
@@ -875,12 +904,15 @@
       nama: form.nama.value.trim(),
       kelas: form.kelas.value,
       sekolah: form.sekolah.value.trim(),
-      pendamping: form.pendamping.value.trim()
+      pendamping: form.pendamping.value.trim(),
+      wa: normalizeWa(form.wa.value),
+      email: form.email.value.trim().toLowerCase()
     };
 
     toBase64(state.blob).then(function (b64) {
       var payload = {
         nama: data.nama, kelas: data.kelas, sekolah: data.sekolah, pendamping: data.pendamping,
+        wa: data.wa, email: data.email,
         hp: form.website.value,
         file: { name: state.fileName, mime: state.mime, data: b64 }
       };
@@ -910,6 +942,8 @@
     $('#done-kelas').textContent = 'Kelas ' + data.kelas;
     $('#done-sekolah').textContent = data.sekolah;
     $('#done-pendamping').textContent = data.pendamping || '-';
+    $('#done-wa-no').textContent = data.wa;
+    $('#done-email').textContent = data.email;
     var waktu = new Date().toLocaleString('id-ID', { timeZone: 'Asia/Jakarta', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' }) + ' WIB';
     $('#done-waktu').textContent = waktu;
     var text = 'Halo ' + CONFIG.contactName + ', saya sudah mendaftarkan ' + data.nama + ' (Kelas ' + data.kelas + ', ' + data.sekolah + ') di Spelling Bee Competition 2027. Nomor pendaftaran: ' + (nomor || '-') + '.';
