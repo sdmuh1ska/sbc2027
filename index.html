@@ -81,12 +81,15 @@
     min-height: 54px; padding: 0 30px;
     border: 0; border-radius: 999px;
     font: inherit; font-weight: 700; font-size: 1.05rem; line-height: 1.2;
-    text-decoration: none; cursor: pointer;
+    text-decoration: none; text-align: center; cursor: pointer;
     transition: transform .12s ease, box-shadow .12s ease;
   }
   .btn-primary { background: var(--ink); color: var(--honey-400); box-shadow: 0 5px 0 var(--shadow); }
   .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 0 var(--shadow); }
   .btn-primary:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--shadow); }
+  .btn-wa { background: #1E7B3F; color: #fff; box-shadow: 0 5px 0 #0F4D26; }
+  .btn-wa:hover { transform: translateY(-1px); box-shadow: 0 6px 0 #0F4D26; }
+  .btn-wa:active { transform: translateY(4px); box-shadow: 0 1px 0 #0F4D26; }
   .btn-ghost { background: transparent; color: var(--ink); border: 2px solid var(--ink); }
   .btn-ghost:hover { background: rgba(255,255,255,.55); }
   .btn[disabled] { opacity: .75; cursor: progress; }
@@ -613,6 +616,10 @@
       <p class="next">Panitia akan memeriksa bukti pembayaran. Hubungi panitia bila ada kendala dan sebutkan nomor pendaftaran di atas.</p>
 
       <div class="actions">
+        <a class="btn btn-wa" id="join-group" href="#" target="_blank" rel="noopener">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg>
+          Join Grup WhatsApp
+        </a>
         <a class="btn btn-primary" id="done-wa" href="#" target="_blank" rel="noopener">Konfirmasi ke Panitia via WhatsApp</a>
         <button class="btn btn-ghost" type="button" id="done-again">Daftarkan Peserta Lain</button>
       </div>
@@ -628,13 +635,15 @@
   /* ===== PENGATURAN: ubah di sini ===== */
   var CONFIG = {
     // URL Web App dari Google Apps Script (berakhiran /exec). Kosong = mode uji coba.
-    endpoint: 'https://script.google.com/macros/s/AKfycbxSAN28LVCfCrGa7NmM1FMBAF2WO18Utj7dtUvylzPmqxlx1dcTK5ziArLG-gO4Z6W2/exec',
+    endpoint: '',
     classes: [5, 6],
     maxFileMB: 5,
     fee: 'Rp 50.000,-',
     contactName: 'Mr. Ahmad',
     contactPhoneText: '0813 - 3491 - 9000',
     contactWa: '6281334919000',
+    // Tautan gabung grup WhatsApp peserta.
+    groupLink: 'https://chat.whatsapp.com/FgkaiTZoH4sAkwk35lp6uf',
     // Isi bila ingin menampilkan rekening pembayaran di form.
     payment: { bank: 'Bank Mandiri', number: '1380033445573', holder: 'SD Muhammadiyah 1 Ketelan Surakarta' }
   };
@@ -950,6 +959,7 @@
     $('#done-wa').href = 'https://wa.me/' + CONFIG.contactWa + '?text=' + encodeURIComponent(text);
     show('done');
   }
+  $('#join-group').href = CONFIG.groupLink;
   $('#done-again').addEventListener('click', function () {
     form.reset();
     clearFile();
