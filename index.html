@@ -628,6 +628,7 @@
 
 </main>
 
+<script src="config.js"></script>
 <script>
 (function () {
   'use strict';
@@ -635,7 +636,8 @@
   /* ===== PENGATURAN: ubah di sini ===== */
   var CONFIG = {
     // URL Web App dari Google Apps Script (berakhiran /exec). Kosong = mode uji coba.
-    endpoint: 'https://script.google.com/macros/s/AKfycbxSAN28LVCfCrGa7NmM1FMBAF2WO18Utj7dtUvylzPmqxlx1dcTK5ziArLG-gO4Z6W2/exec',
+    // Diambil dari config.js supaya tidak hilang saat index.html diganti.
+    endpoint: (window.SBC_ENDPOINT || 'https://script.google.com/macros/s/AKfycbxSAN28LVCfCrGa7NmM1FMBAF2WO18Utj7dtUvylzPmqxlx1dcTK5ziArLG-gO4Z6W2/exec'),
     classes: [5, 6],
     maxFileMB: 5,
     fee: 'Rp 50.000,-',
@@ -676,7 +678,17 @@
   $('#pay-info').textContent = (p && p.number)
     ? 'Transfer ke ' + (p.bank ? p.bank + ' ' : '') + p.number + (p.holder ? ' a.n. ' + p.holder : '') + ', lalu unggah bukti transfer di bawah.'
     : 'Nomor rekening pembayaran dapat ditanyakan ke ' + CONFIG.contactName + ' (' + CONFIG.contactPhoneText + '). Unggah bukti transfer di bawah.';
-  $('#demo-note').hidden = !!CONFIG.endpoint;
+  // Mode uji coba hanya boleh di komputer sendiri. Di web yang sudah online, tanpa endpoint
+  // pendaftaran diblokir agar data peserta tidak hilang diam-diam.
+  var IS_LOCAL = location.protocol === 'file:' || /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+  var NOT_READY = !CONFIG.endpoint && !IS_LOCAL;
+  if (!CONFIG.endpoint) {
+    var note = $('#demo-note');
+    note.hidden = false;
+    note.textContent = NOT_READY
+      ? 'Pendaftaran online belum aktif. Mohon hubungi panitia: ' + CONFIG.contactName + ' ' + CONFIG.contactPhoneText + '.'
+      : 'Mode uji coba: data belum dikirim ke Google Sheets. Isi endpoint di config.js.';
+  }
 
   /* ---------- pindah halaman ---------- */
   function show(name) {
@@ -906,6 +918,10 @@
     e.preventDefault();
     if (state.busy) return;
     $('#form-error').hidden = true;
+    if (NOT_READY) {
+      showFormError('Pendaftaran online belum aktif, data belum bisa disimpan. Mohon hubungi panitia: ' + CONFIG.contactName + ' ' + CONFIG.contactPhoneText + '.');
+      return;
+    }
     if (!validateAll()) return;
     setBusy(true);
 
